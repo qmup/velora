@@ -1,24 +1,24 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common'
 
 @Injectable()
 export class PostsService {
   getPosts() {
-    return 'All Posts';
+    return 'All Posts'
   }
 
   createPost(body: any) {
-    return body;
+    return body
   }
 
   getPost(id: string) {
-    return id;
+    return id
   }
 
   updatePost(id: string, body: any) {
-    return id + body;
+    return id + body
   }
 
   deletePost(id: string) {
-    return id;
+    return id
   }
 }
