@@ -16,17 +16,17 @@ export class PostsController {
   }
 
   @Get(':id')
-  getPost(@Param('id') id: string) {
+  getPost(@Param('id') id: number) {
     return this.postService.getPost(id)
   }
 
   @Put(':id')
-  updatePost(@Param('id') id: string, @Body() body: any) {
+  updatePost(@Param('id') id: number, @Body() body: any) {
     return this.postService.updatePost(id, body)
   }
 
   @Delete(':id')
-  deletePost(@Param('id') id: string) {
+  deletePost(@Param('id') id: number) {
     return this.postService.deletePost(id)
   }
 }
