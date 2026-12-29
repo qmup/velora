@@ -2,7 +2,6 @@ import { ConflictException, Injectable } from '@nestjs/common'
 import { HashingService } from '../../shared/services/hashing.service.js'
 import { PrismaService } from '../../shared/services/prisma.service.js'
 import { Prisma } from '../../generated/prisma/client.js'
-import { error } from 'console'
 import { RegisterBodyDTO } from './auth.dto.js'
 
 @Injectable()
@@ -21,7 +20,7 @@ export class AuthService {
           name: body.name,
         },
       })
-      return { message: 'User registered successfully', data: user }
+      return user
     } catch (error: any) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
