@@ -3,16 +3,10 @@ import { AppController } from './app.controller.js'
 import { AppService } from './app.service.js'
 import { PostsModule } from './routes/posts/posts.module.js'
 import { SharedModule } from './shared/shared.module.js'
-// import { DevtoolsModule } from '@nestjs/devtools-integration'
+import { AuthModule } from './routes/auth/auth.module.js'
 
 @Module({
-  imports: [
-    // DevtoolsModule.register({
-    //   http: process.env.NODE_ENV !== 'production',
-    // }),
-    PostsModule,
-    SharedModule,
-  ],
+  imports: [PostsModule, SharedModule, AuthModule],
   controllers: [AppController],
   providers: [AppService],
 })
