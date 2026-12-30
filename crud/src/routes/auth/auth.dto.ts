@@ -9,6 +9,15 @@ export class LoginBodyDTO {
   password: string
 }
 
+export class LoginResDTO extends SuccessResDTO {
+  accessToken: string
+  refreshToken: string
+  constructor(partial: Partial<LoginResDTO>) {
+    super(partial)
+    Object.assign(this, partial)
+  }
+}
+
 export class RegisterBodyDTO extends LoginBodyDTO {
   @IsString()
   name: string
