@@ -40,7 +40,6 @@ export class AuthService {
   }
 
   async login(body: LoginBodyDTO) {
-    console.log(body)
     const user = await this.prismaService.user.findUnique({
       where: { email: body.email },
     })
@@ -78,5 +77,43 @@ export class AuthService {
     })
 
     return { accessToken, refreshToken }
+  }
+
+  async refreshToken(body: { refreshToken: string }) {
+    try {
+      // 1. Kiểm tra xem refresh token có hợp lệ không
+      const { userId } = await this.tokenService.verifyRefreshToken(
+        body.refreshToken,
+      )
+      // 2. Kiểm tra xem refresh token có tồn tại trong cơ sở dữ liệu không
+      const storedRefreshToken =
+        await this.prismaService.refreshToken.findUniqueOrThrow({
+          where: { token: body.refreshToken },
+        })
+      if (!storedRefreshToken) {
+        throw new UnauthorizedException('Refresh token not found')
+      }
+      // 3. Kiểm tra xem refresh token có hết hạn không
+      if (storedRefreshToken.expiresAt < new Date()) {
+        throw new UnauthorizedException('Refresh token has expired')
+      }
+      // 4. Nếu refresh token hợp lệ, tạo access token mới và refresh token mới
+      const tokens = await this.generateTokens({ userId })
+      await this.prismaService.refreshToken.delete({
+        where: { token: body.refreshToken },
+      })
+      return tokens
+    } catch (error) {
+      // Trường hợp đã refresh token rồi, thông báo cho user biết rằng refresh token đã revoked hoặc hết hạn
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new UnauthorizedException(
+          'Refresh token is invalid or has expired',
+        )
+      }
+      throw new UnauthorizedException('Invalid refresh token')
+    }
   }
 }

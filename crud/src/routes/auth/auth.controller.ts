@@ -2,6 +2,8 @@ import {
   Body,
   ClassSerializerInterceptor,
   Controller,
+  HttpCode,
+  HttpStatus,
   Post,
   SerializeOptions,
   UseInterceptors,
@@ -10,6 +12,8 @@ import { AuthService } from './auth.service.js'
 import {
   LoginBodyDTO,
   LoginResDTO,
+  RefreshTokenBodyDTO,
+  RefreshTokenResDTO,
   RegisterBodyDTO,
   RegisterResDTO,
 } from './auth.dto.js'
@@ -27,7 +31,12 @@ export class AuthController {
   @SerializeOptions({ type: LoginResDTO })
   @Post('login')
   async login(@Body() body: LoginBodyDTO) {
-    console.log(body)
     return this.authService.login(body)
+  }
+
+  @Post('refresh-token')
+  @HttpCode(HttpStatus.OK)
+  async refreshToken(@Body() body: RefreshTokenBodyDTO) {
+    return this.authService.refreshToken(body)
   }
 }
