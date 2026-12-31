@@ -1,11 +1,15 @@
 import { Exclude, Type } from 'class-transformer'
-import { IsString } from 'class-validator'
+import { IsString, Length } from 'class-validator'
 import { SuccessResDTO } from '../../shared/shared.dto.js'
+import { Match } from '../../shared/decorators/custom-validator.decorator.js'
 
 export class LoginBodyDTO {
   @IsString()
   email: string
   @IsString()
+  @Length(6, 20, {
+    message: 'Password must be between 6 and 20 characters long',
+  })
   password: string
 }
 
@@ -22,6 +26,7 @@ export class RegisterBodyDTO extends LoginBodyDTO {
   @IsString()
   name: string
   @IsString()
+  @Match('password')
   confirmPassword: string
 }
 

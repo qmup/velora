@@ -18,6 +18,11 @@ export class AuthService {
     private readonly tokenService: TokenService,
   ) {}
   async register(body: RegisterBodyDTO) {
+    if (body.password !== body.confirmPassword) {
+      throw new UnprocessableEntityException([
+        { field: 'confirmPassword', message: 'Passwords do not match' },
+      ])
+    }
     try {
       const hashedPassword = await this.hashingService.hash(body.password)
       const user = await this.prismaService.user.create({
