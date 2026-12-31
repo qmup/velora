@@ -9,6 +9,10 @@ import { PrismaService } from '../../shared/services/prisma.service.js'
 import { Prisma } from '../../generated/prisma/client.js'
 import { LoginBodyDTO, RegisterBodyDTO } from './auth.dto.js'
 import { TokenService } from '../../shared/services/token.service.js'
+import {
+  isRecordNotFoundError,
+  isUniqueConstraintError,
+} from '../../shared/helpers.js'
 
 @Injectable()
 export class AuthService {
@@ -34,10 +38,7 @@ export class AuthService {
       })
       return user
     } catch (error: any) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
+      if (isUniqueConstraintError(error)) {
         throw new ConflictException('Email already exists')
       }
       throw new Error('Error registering user: ' + error.message)
@@ -110,10 +111,7 @@ export class AuthService {
       return tokens
     } catch (error) {
       // Trường hợp đã refresh token rồi, thông báo cho user biết rằng refresh token đã revoked hoặc hết hạn
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2025'
-      ) {
+      if (isRecordNotFoundError(error)) {
         throw new UnauthorizedException(
           'Refresh token is invalid or has expired',
         )
